@@ -525,11 +525,9 @@ func JoystickGetDeviceInstanceID(index int) JoystickID {
 // JoystickGetGUIDString returns an ASCII string representation for a given JoystickGUID.
 // (https://wiki.libsdl.org/SDL2/SDL_JoystickGetGUIDString)
 func JoystickGetGUIDString(guid JoystickGUID) string {
-	_pszGUID := make([]rune, 1024)
-	pszGUID := C.CString(string(_pszGUID[:]))
-	defer C.free(unsafe.Pointer(pszGUID))
-	C.SDL_JoystickGetGUIDString(guid.c(), pszGUID, C.int(unsafe.Sizeof(_pszGUID)))
-	return C.GoString(pszGUID)
+	var pszGUID [33]C.char // 32 hexadecimal digits and a terminating NUL.
+	C.SDL_JoystickGetGUIDString(guid.c(), &pszGUID[0], C.int(len(pszGUID)))
+	return C.GoString(&pszGUID[0])
 }
 
 // JoystickGetGUIDFromString converts a GUID string into a JoystickGUID structure.
